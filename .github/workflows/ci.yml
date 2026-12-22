@@ -1,0 +1,24 @@
+name: CI & Live Check
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: node --check app.js
+      - name: Verify live GitHub Pages responds
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" https://tileggi85-bit.github.io/kijiframe/)
+          echo "HTTP status: $code"
+          test "$code" -eq 200
